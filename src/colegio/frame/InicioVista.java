@@ -1,5 +1,6 @@
 package colegio.frame;
 
+import static colegio.frame.Estilo.*;
 import colegio.gestion.*;
 import java.awt.Color;
 import java.awt.Component;
@@ -16,72 +17,99 @@ public class InicioVista extends BaseFrame {
     private JPanel panelPrincipal;
     
     public InicioVista(Colegio colegio) {
-        // Pasamos el título y el backend único al constructor padre
         super("Menu principal", colegio);
-        setSize(450, 480);
         setResizable(false);
     }
     
-    private JPanel agregarComponenteCentrado(Component comp){
-        JPanel fila = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        fila.add(comp);
-        fila.setOpaque(false);
-        return fila;
-    }
 
+   
+    
     @Override
     public void mostrar() {
-        // Layout para formulario (de arriba hacia abajo)
         panelPrincipal = new JPanel();
-        panelPrincipal.setLayout(new GridLayout(10, 1));
+        panelPrincipal.setLayout(new GridLayout(13, 1));
         panelPrincipal.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
         
-        // --- Cambios Estéticos (Colores y Fuentes) ---
-        // Color RGB oscuro similar al fondo de Steam
-        panelPrincipal.setBackground(new Color(27, 40, 56));
-        Font fuenteTitulo = new Font("Arial", Font.BOLD, 16);
-        Font fuenteEtiquetas = new Font("Arial", Font.PLAIN, 12);
+        panelPrincipal.setBackground(FONDO); //Se cambia el color de fondo
         
-        JLabel lblTitulo = new JLabel("Menu");
-        lblTitulo.setFont(fuenteTitulo);
-        lblTitulo.setForeground(Color.WHITE); // Texto blanco
-        panelPrincipal.add(agregarComponenteCentrado(lblTitulo));
+        JLabel lblTitulo = new JLabel("Menu del Colegio", SwingConstants.CENTER);
+        lblTitulo.setFont(FUENTE_TITULO);
+        lblTitulo.setForeground(Color.BLACK); // Texto negro
         
-        JLabel lblMenu = new JLabel("Menu principal");
-        lblMenu.setForeground(Color.WHITE);
-        panelPrincipal.add(lblMenu);
         
-      
-        
-        JLabel lblCrearAlumno = new JLabel("Crear alumno");
-        lblCrearAlumno.setForeground(Color.WHITE);
-        panelPrincipal.add(lblCrearAlumno);
- 
-        JLabel lblCrearCurso = new JLabel("Crear curso");
-        lblCrearAlumno.setForeground(Color.WHITE);
-        panelPrincipal.add(lblCrearCurso);
+        JButton btnSalir = new JButton("Salir");
+        btnSalir.setOpaque(false);
+        btnSalir.setForeground(Color.BLACK);
+        btnSalir.setFont(FUENTE_TEXTO);
         
         // Crear los botones individuales
-        JButton btnCrearAlumno = new JButton("Crear nuevo alumno");
-        JButton btnCrearCurso = new JButton("Crear nuevo curso");
+        JButton btnCrearCurso = new JButton("Crear Nuevo Curso");
+        JButton btnIngresarAlumno = new JButton("Ingresar Nuevo Alumno");
+        JButton btnIngresarProfesor = new JButton("Ingresar Nuevo Profesor");
+        JButton btnMostrarCursos = new JButton("Mostrar Lista de Cursos");
+        JButton btnMostrarAlumnos = new JButton("Mostrar Lista de Alumnos");
+        JButton btnMostrarProfesores = new JButton("Mostrar Lista de Profesores");
+        JButton btnGestionarCursos = new JButton("Gestionar Cursos Creados");
+        JButton btnBusquedaCurso = new JButton("Buscar Curso por ID");
+        JButton btnBusquedaAlumno = new JButton("Buscar Alumno por ID");
+        JButton btnBusquedaProfesor = new JButton("Buscar Profesor por ID");
+        JButton btnMostrarRanking = new JButton("Mostrar Ranking de Alumnos");
+        JButton btnMostrarHistorial = new JButton("Mostrar Historial de operaciones");
         
-        // Quitar fondos grises nativos para que combine con el panel oscuro
-        btnCrearAlumno.setOpaque(false);
-        btnCrearAlumno.setForeground(Color.WHITE);
+        
+        
+        
+        
+        btnIngresarAlumno.setOpaque(false);
+        btnIngresarAlumno.setForeground(Color.BLACK);
+        
+        btnIngresarProfesor.setOpaque(false);
+        btnIngresarProfesor.setForeground(Color.BLACK);
+        
         btnCrearCurso.setOpaque(false);
-        btnCrearCurso.setForeground(Color.WHITE);
+        btnCrearCurso.setForeground(Color.BLACK);
        
+        btnMostrarCursos.setOpaque(false);
+        btnMostrarCursos.setForeground(Color.BLACK);
         
-       JButton btnSalir = new JButton("Salir");
-        btnSalir.setBackground(new Color(102, 192, 244)); 
-        btnSalir.setForeground(Color.BLACK);
-        btnSalir.setFont(new Font("Arial", Font.BOLD, 14));
-        panelPrincipal.add(btnSalir);
+        btnMostrarAlumnos.setOpaque(false);
+        btnMostrarAlumnos.setForeground(Color.BLACK);
+        
+        btnMostrarProfesores.setOpaque(false);
+        btnMostrarProfesores.setForeground(Color.BLACK);
+        
+        btnGestionarCursos.setOpaque(false);
+        btnGestionarCursos .setForeground(Color.BLACK);
+        
+        btnBusquedaCurso.setOpaque(false);
+        btnBusquedaCurso.setForeground(Color.BLACK);
+        
+        btnBusquedaAlumno.setOpaque(false);
+        btnBusquedaAlumno.setForeground(Color.BLACK);
+        
+        btnBusquedaProfesor.setOpaque(false);
+        btnBusquedaProfesor.setForeground(Color.BLACK);
+        
+        btnMostrarRanking.setOpaque(false);
+        btnMostrarRanking.setForeground(Color.BLACK);
+        
+        btnMostrarHistorial.setOpaque(false);
+        btnMostrarHistorial.setForeground(Color.BLACK);
+        
 
-        
         // Incorporación al panel visual de la ventana
-        panelPrincipal.add(btnCrearAlumno);
+        panelPrincipal.add(lblTitulo);
         panelPrincipal.add(btnCrearCurso);
+        panelPrincipal.add(btnIngresarAlumno);
+        panelPrincipal.add(btnIngresarProfesor);
+        panelPrincipal.add(btnMostrarCursos);
+        panelPrincipal.add(btnMostrarProfesores);
+        panelPrincipal.add(btnGestionarCursos);
+        panelPrincipal.add(btnBusquedaCurso);
+        panelPrincipal.add(btnBusquedaAlumno);
+        panelPrincipal.add(btnBusquedaProfesor);
+        panelPrincipal.add(btnMostrarRanking);
+        panelPrincipal.add(btnMostrarHistorial);
         panelPrincipal.add(btnSalir);
         
         
@@ -93,7 +121,7 @@ public class InicioVista extends BaseFrame {
                 "Salir", JOptionPane.YES_NO_OPTION
             );
             if (respuesta == JOptionPane.YES_OPTION) {
-                this.dispose(); // Destruimos la ventana actual de compra
+                this.dispose();
                 }
         });
         
@@ -103,7 +131,7 @@ public class InicioVista extends BaseFrame {
             new CursoVista(this.colegio).mostrar(); 
         });
         
-        btnCrearAlumno.addActionListener((ActionEvent e) -> {
+        btnIngresarAlumno.addActionListener((ActionEvent e) -> {
             this.dispose();
             new AlumnoVista(this.colegio).mostrar(); 
         });
