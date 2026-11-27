@@ -18,12 +18,8 @@ import java.util.HashMap;
 import java.util.Locale;
 
 // [REQUISITO: Package]
-// Esta clase coordina los registros y las operaciones principales del colegio.
 public class Colegio implements Serializable {
 
-    
-    
-    // ===== DATOS DEL COLEGIO =====
 
     // [REQUISITO: Static y Final]
     private static final long serialVersionUID = 1L;
@@ -31,32 +27,27 @@ public class Colegio implements Serializable {
     // [REQUISITO: Persistencia]
     private static final String ARCHIVO_DATOS = "colegio_datos.dat";
 
-    // [REQUISITO: Colecciones] Listas para recorrer y mostrar los registros.
-    private final ArrayList<Alumno> alumnos = new ArrayList<>();
-    private final ArrayList<Profesor> profesores = new ArrayList<>();
-    private final ArrayList<Curso> cursos = new ArrayList<>();
-    private final ArrayList<Operacion> historial = new ArrayList<>();
-
-    // [REQUISITO: Colecciones] Mapas para buscar directamente por ID.
+    // [REQUISITO: Colecciones]
     private final HashMap<String, Alumno> alumnosPorId = new HashMap<>();
     private final HashMap<String, Profesor> profesoresPorId = new HashMap<>();
     private final HashMap<String, Curso> cursosPorId = new HashMap<>();
+
+    private final ArrayList<Operacion> historial = new ArrayList<>();
 
     public String getNombreColegio() {
         return NOMBRE_COLEGIO;
     }
 
-    // Se devuelven copias para evitar cambios externos en las listas internas.
     public ArrayList<Alumno> getAlumnos() {
-        return new ArrayList<>(alumnos);
+        return new ArrayList<>(alumnosPorId.values());
     }
 
     public ArrayList<Profesor> getProfesores() {
-        return new ArrayList<>(profesores);
+        return new ArrayList<>(profesoresPorId.values());
     }
 
     public ArrayList<Curso> getCursos() {
-        return new ArrayList<>(cursos);
+        return new ArrayList<>(cursosPorId.values());
     }
 
     public ArrayList<Operacion> getHistorial() {
@@ -64,8 +55,6 @@ public class Colegio implements Serializable {
     }
 
     
-    
-    // ===== REGISTRO DE ELEMENTOS =====
 
     public void agregarAlumno(Alumno alumno) {
         if (alumno == null) {
@@ -79,8 +68,6 @@ public class Colegio implements Serializable {
         if (alumnosPorId.containsKey(id)) {
             throw new IllegalArgumentException("Ya existe un alumno con ese ID.");
         }
-
-        alumnos.add(alumno);
         alumnosPorId.put(id, alumno);
         registrar(TipoOperacion.REGISTRO_ALUMNO,
                 "Se registro el alumno " + alumno.getNombre() + " " + alumno.getApellido() + ".",
@@ -100,7 +87,7 @@ public class Colegio implements Serializable {
             throw new IllegalArgumentException("Ya existe un profesor con ese ID.");
         }
 
-        profesores.add(profesor);
+        // [CAMBIO HASHMAP 3: Se elimina la insercion duplicada en ArrayList].
         profesoresPorId.put(id, profesor);
         registrar(TipoOperacion.REGISTRO_PROFESOR,
                 "Se registro el profesor con ID " + id + ".");
@@ -119,15 +106,12 @@ public class Colegio implements Serializable {
             throw new IllegalArgumentException("Ya existe un curso con ese ID.");
         }
 
-        cursos.add(curso);
         cursosPorId.put(id, curso);
         registrar(TipoOperacion.REGISTRO_CURSO,
                 "Se registro el curso " + curso.getNombre() + " con ID " + id + ".");
     }
 
     
-    
-    // ===== BUSQUEDAS =====
 
     // [REQUISITO: Static y Final] Metodo utilitario que no depende de un objeto Colegio.
     public static String normalizarId(String id) {
@@ -161,8 +145,6 @@ public class Colegio implements Serializable {
         return cursosPorId.get(idNormalizado);
     }
     
-    
-    // ===== CONSULTAS =====
 
     // Devuelve los cursos en los que esta inscrito un alumno.
     public ArrayList<Curso> obtenerCursosAlumno(String alumnoId) {
@@ -171,8 +153,7 @@ public class Colegio implements Serializable {
         if (id == null || id.isEmpty()) {
             return resultado;
         }
-
-        for (Curso curso : cursos) {
+        for (Curso curso : cursosPorId.values()) {
             for (Alumno inscrito : curso.getAlumnos()) {
                 if (id.equals(normalizarId(inscrito.obtenerId()))) {
                     resultado.add(curso);
@@ -183,7 +164,6 @@ public class Colegio implements Serializable {
         return resultado;
     }
 
-    // Devuelve solamente las operaciones relacionadas con el alumno indicado.
     public ArrayList<Operacion> obtenerHistorialAlumno(String alumnoId) {
         ArrayList<Operacion> resultado = new ArrayList<>();
         String id = normalizarId(alumnoId);
@@ -201,12 +181,11 @@ public class Colegio implements Serializable {
 
     // [REQUISITO: Polimorfismo] Se ordena una copia de los alumnos por promedio.
     public ArrayList<Alumno> obtenerRankingAlumnos() {
-        ArrayList<Alumno> ranking = new ArrayList<>(alumnos);
+        // [CAMBIO HASHMAP 4: El ranking se obtiene desde el HashMap].
+        ArrayList<Alumno> ranking = new ArrayList<>(alumnosPorId.values());
         Collections.sort(ranking);
         return ranking;
     }
-
-    // ===== INSCRIPCIONES Y NOTAS =====
 
     // [REQUISITO: Herencia] [REQUISITO: Excepciones]
     public void inscribirAlumnoEnCurso(String alumnoId, String cursoId) {
@@ -237,10 +216,7 @@ public class Colegio implements Serializable {
         if (curso == null) {
             throw new IllegalArgumentException("No existe un curso con ese ID.");
         }
-        if (curso.getProfesor() != null) {
-            throw new IllegalArgumentException("El curso ya tiene un profesor.");
-        }
-
+        // Curso valida que no tenga un profesor asignado.
         curso.setProfesor(profesor);
         registrar(TipoOperacion.ASIGNACION_PROFESOR,
                 "Profesor " + profesor.getNombre() + " asignado al curso " + curso.getNombre() + ".");
@@ -258,9 +234,26 @@ public class Colegio implements Serializable {
                 alumno.obtenerId());
     }
 
-    
-    
-    // ===== PERSISTENCIA =====
+    public void eliminarAlumno(String id) {
+    String idNormalizado = normalizarId(id);
+    if (idNormalizado == null || idNormalizado.isEmpty()) {
+        throw new IllegalArgumentException("Error");
+    }
+
+    Alumno eliminado = alumnosPorId.remove(idNormalizado);
+    if (eliminado == null) {
+        throw new IllegalArgumentException("Error");
+    }
+
+    for (Curso curso : cursosPorId.values()) {
+        curso.getAlumnos().removeIf(a ->
+                idNormalizado.equals(normalizarId(a.obtenerId())));
+    }
+
+    registrar(TipoOperacion.REGISTRO_ALUMNO,
+            "Se elimino el alumno " + eliminado.getNombre() + " " + eliminado.getApellido() + ".",
+            eliminado.obtenerId());
+}
 
     // [REQUISITO: Persistencia]
     public void guardar() {
@@ -301,10 +294,6 @@ public class Colegio implements Serializable {
 
         return null;
     }
-
-    
-    
-    // ===== HISTORIAL =====
 
     // Operaciones generales sin alumno asociado.
     private void registrar(TipoOperacion tipo, String descripcion) {

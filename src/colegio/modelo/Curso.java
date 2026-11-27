@@ -127,16 +127,34 @@ public abstract class Curso implements Identificable, Serializable, Comparable<C
         this.cupoMaximo = cupoMaximo;
     }
 
-    // [REQUISITO: Polimorfismo] Cada subtipo informa su area y muestra sus datos.
+    // [CAMBIO: VALIDACION COMPARTIDA] Las tres clases de curso usan las mismas reglas.
+    protected void validarCantidades(int cantidadEvaluaciones, int cantidadTareas) {
+        if (cantidadEvaluaciones < 0 || cantidadTareas < 0) {
+            throw new IllegalArgumentException(
+                    "La cantidad de evaluaciones y tareas no puede ser negativa.");
+        }
+    }
+
+    // [REQUISITO: Polimorfismo] Cada subtipo informa su area y sus cantidades.
     public abstract String obtenerClasificacionCurso();
 
-    public abstract void mostrarInformacion();
+    public abstract int getCantidadEvaluaciones();
+
+    public abstract int getCantidadTareas();
+
+    // Todos los cursos muestran los mismos datos. Solo cambia su clasificacion.
+    public void mostrarInformacion() {
+        System.out.println(id + " / " + obtenerClasificacionCurso() + " / " + nombre
+                + " / " + horasSemanales + " horas / cupo " + alumnos.size() + " de " + cupoMaximo
+                + " / evaluaciones " + getCantidadEvaluaciones()
+                + " / tareas " + getCantidadTareas() + " / " + nivelCurso);
+    }
 
     @Override
     public int compareTo(Curso otro) {
         // Ordena por el numero del ID, no alfabeticamente por el nombre.
-        int numeroIdActual = Integer.parseInt(this.id.substring(4));
-        int numeroIdOtro = Integer.parseInt(otro.id.substring(4));
+        int numeroIdActual = Integer.parseInt(this.id.substring("CUR-".length()));
+        int numeroIdOtro = Integer.parseInt(otro.id.substring("CUR-".length()));
         return Integer.compare(numeroIdActual, numeroIdOtro);
     }
 }

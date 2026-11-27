@@ -12,19 +12,18 @@ public class Matematica extends Curso {
             int cantidadEvaluaciones, int cantidadTareas) {
         super(nombre, horasSemanales, cupoMaximo);
 
-        if (cantidadEvaluaciones < 0 || cantidadTareas < 0) {
-            throw new IllegalArgumentException(
-                    "La cantidad de evaluaciones y tareas no puede ser negativa.");
-        }
+        validarCantidades(cantidadEvaluaciones, cantidadTareas);
 
         this.cantidadEvaluaciones = cantidadEvaluaciones;
         this.cantidadTareas = cantidadTareas;
     }
 
+    @Override
     public int getCantidadEvaluaciones() {
         return cantidadEvaluaciones;
     }
 
+    @Override
     public int getCantidadTareas() {
         return cantidadTareas;
     }
@@ -32,13 +31,5 @@ public class Matematica extends Curso {
     @Override
     public String obtenerClasificacionCurso() {
         return "Matematicas";
-    }
-
-    @Override
-    public void mostrarInformacion() {
-        System.out.println(id + " / Matematicas / " + nombre + " / " + horasSemanales
-                + " horas / cupo " + alumnos.size() + " de " + cupoMaximo
-                + " / evaluaciones " + cantidadEvaluaciones
-                + " / tareas " + cantidadTareas + " / " + nivelCurso);
     }
 }
