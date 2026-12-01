@@ -33,7 +33,20 @@ public abstract class Curso implements Identificable, Serializable, Comparable<C
 
     // [REQUISITO: Persistencia] 
     public static void sincronizarContadorId(ArrayList<Curso> cursos) {
-        contadorId = cursos.size() + 1;
+        if(cursos != null){
+            int idMaximo = 0;
+            for(int i = 0; i < cursos.size(); i++){
+                String curso = cursos.get(i).obtenerId();
+                String soloNumero = curso.replaceAll("\\D+", ""); //Elimina todos los carácteres menos los que son números
+                int idCurso = Integer.parseInt(soloNumero); //Transformo el número de ID tipo String a int
+                
+                if(idCurso > idMaximo){
+                    idMaximo = idCurso;
+                }
+             
+            }
+            contadorId = idMaximo + 1;
+        }  
     }
 
     // [REQUISITO: Excepciones]

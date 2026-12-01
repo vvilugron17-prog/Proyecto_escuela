@@ -8,9 +8,7 @@ import colegio.modelo.Alumno;
 import java.awt.BorderLayout;
 import javax.swing.JButton;
 import javax.swing.JPanel;
-import org.jfree.chart.ChartFactory;
-import org.jfree.chart.ChartPanel;
-import org.jfree.chart.JFreeChart;
+import org.jfree.chart.*;
 import org.jfree.data.category.DefaultCategoryDataset;
 
 // TAREA 3. Aqui utilizamos la libreria externa

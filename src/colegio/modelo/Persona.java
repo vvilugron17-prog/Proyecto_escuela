@@ -9,10 +9,14 @@ public abstract class Persona implements Serializable {
 
     protected String nombre;
     protected String apellido;
+    protected String genero;
+    protected String nacionalidad;
 
-    public Persona(String nombre, String apellido) {
+    public Persona(String nombre, String apellido, String genero, String nacionalidad) {
         this.nombre = nombre.trim();
         this.apellido = apellido.trim();
+        this.genero = genero.trim();
+        this.nacionalidad = nacionalidad.trim();
     }
 
 
@@ -26,6 +30,7 @@ public abstract class Persona implements Serializable {
         this.apellido = apellido.trim();
     }
 
+    
     public String getNombre() {
         return nombre;
     }
@@ -33,4 +38,14 @@ public abstract class Persona implements Serializable {
     public String getApellido() {
         return apellido;
     }
+
+    public String getGenero() {
+        return genero;
+    }
+
+    public String getNacionalidad() {
+        return nacionalidad;
+    }
+    
+    
 }

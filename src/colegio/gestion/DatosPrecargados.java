@@ -20,11 +20,11 @@ public final class DatosPrecargados {
         }
 
         // Alumnos.
-        Alumno alumno1 = new Alumno("Camila", "Rojas");
-        Alumno alumno2 = new Alumno("Matias", "Perez");
-        Alumno alumno3 = new Alumno("Antonia", "Munoz");
-        Alumno alumno4 = new Alumno("Diego", "Soto");
-        Alumno alumno5 = new Alumno("Fernanda", "Vera");
+        Alumno alumno1 = new Alumno("Camila", "Rojas","F","Chile");
+        Alumno alumno2 = new Alumno("Matias", "Perez","M", "Chile");
+        Alumno alumno3 = new Alumno("Antonia", "Munoz", "F", "Peru");
+        Alumno alumno4 = new Alumno("Diego", "Soto", "M","Venezuela");
+        Alumno alumno5 = new Alumno("Fernanda", "Vera", "F", "Chile");
 
         colegio.agregarAlumno(alumno1);
         colegio.agregarAlumno(alumno2);
@@ -33,9 +33,9 @@ public final class DatosPrecargados {
         colegio.agregarAlumno(alumno5);
 
         // Profesores.
-        Profesor profesor1 = new Profesor("Paula", "Rojas", "Matematica");
-        Profesor profesor2 = new Profesor("Rodrigo", "Perez", "Ciencias");
-        Profesor profesor3 = new Profesor("Marcela", "Munoz", "Artes");
+        Profesor profesor1 = new Profesor("Paula", "Rojas", "F", "Chile", "Matematica");
+        Profesor profesor2 = new Profesor("Rodrigo", "Perez", "O", "Bolivia", "Ciencias");
+        Profesor profesor3 = new Profesor("Marcela", "Munoz", "F", "Chile",  "Artes");
 
         colegio.agregarProfesor(profesor1);
         colegio.agregarProfesor(profesor2);

@@ -296,11 +296,13 @@ public class Menu {
     private void ingresarNuevoAlumno() {
         String nombre = leerString("Ingrese el nombre del Alumno");
         String apellido = leerString("Ingrese el apellido del Alumno");
+        String genero = leerString("Ingrese el genero del Alumno");
+        String nacionalidad = leerString("Ingrese la nacionalidad del Alumno");
 
         int confirmacion = confirmarOperacion();
 
         if (confirmacion == 1){
-            Alumno nuevoAlumno = new Alumno(nombre, apellido);
+            Alumno nuevoAlumno = new Alumno(nombre, apellido, genero, nacionalidad);
             colegio.agregarAlumno(nuevoAlumno);
             System.out.println("Alumno ingresado correctamente\n");
         }
@@ -313,12 +315,14 @@ public class Menu {
     private void ingresarNuevoProfesor() {
         String nombre = leerString("Ingrese el nombre del Profesor");
         String apellido = leerString("Ingrese el apellido del Profesor");
+        String genero = leerString("Ingrese el genero del Profesor");
+        String nacionalidad = leerString("Ingrese la nacionalidad del Profesor");
         String especialidad = leerString("Ingrese la especialidad del Profesor");
 
         int confirmacion = confirmarOperacion();
 
         if (confirmacion == 1){
-            Profesor nuevoProfesor = new Profesor(nombre, apellido, especialidad);
+            Profesor nuevoProfesor = new Profesor(nombre, apellido, genero, nacionalidad, especialidad);
             colegio.agregarProfesor(nuevoProfesor);
             System.out.println("Profesor ingresado correctamente");
         }

@@ -279,7 +279,7 @@ public class Colegio implements Serializable {
             Colegio colegio = (Colegio) ois.readObject();
 
             Curso.sincronizarContadorId(colegio.getCursos());
-            Alumno.sincronizarContadorId(colegio.getAlumnos());
+            Alumno.sincronizarContadorId(colegio.getAlumnos()); 
             Profesor.sincronizarContadorId(colegio.getProfesores());
 
             System.out.println("Datos cargados correctamente.");
@@ -303,5 +303,9 @@ public class Colegio implements Serializable {
     // Operaciones que deben aparecer tambien en el perfil de un alumno.
     private void registrar(TipoOperacion tipo, String descripcion, String alumnoId) {
         historial.add(new Operacion(tipo, descripcion, alumnoId));
+    }
+   
+    private void idMaximoAlumno(ArrayList<Alumno> alumno){
+        int id = 0;
     }
 }

@@ -6,9 +6,11 @@ import colegio.gestion.Colegio;
 import colegio.modelo.Alumno;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -20,6 +22,10 @@ public class AlumnoVista extends BaseFrame {
     private JTable tabla;
     private JTextField txtNombre;
     private JTextField txtApellido;
+    private JTextField txtNacionalidad;
+    JRadioButton rbM = new JRadioButton("Masculino");
+    JRadioButton rbF = new JRadioButton("Femenino");
+    JRadioButton rbO = new JRadioButton("Otro");
 
     public AlumnoVista(Colegio colegio) {
         super("Gestion escolar - Alumnos", colegio);
@@ -37,7 +43,7 @@ public class AlumnoVista extends BaseFrame {
         setLayout(new BorderLayout(10, 10));
         add(crearTitulo("Alumnos"), BorderLayout.NORTH);
 
-        String[] columnas = {"ID", "Nombre", "Apellido", "Cantidad de notas", "Promedio"};
+        String[] columnas = {"ID", "Nombre", "Apellido", "Género" ,"Nacionalidad", "Cantidad de notas", "Promedio"};
         modeloAlumnos = crearModelo(columnas);
         
         //TAREA 1. Aqui creamos la tabla. La logica interna esta en BaseFrame
@@ -49,6 +55,23 @@ public class AlumnoVista extends BaseFrame {
 
         txtNombre = crearCampoTexto(10);
         txtApellido = crearCampoTexto(10);
+        txtNacionalidad = crearCampoTexto(10);
+        
+        JRadioButton rbM = new JRadioButton("Masculino");
+        JRadioButton rbF = new JRadioButton("Femenino");
+        JRadioButton rbO = new JRadioButton("Otro");
+        rbM.setSelected(true);
+        
+        ButtonGroup generos = new ButtonGroup();
+        generos.add(rbM);
+        generos.add(rbF);
+        generos.add(rbO);
+        
+        JPanel panelGenero = new JPanel(new GridLayout(1, 3, 2, 2));
+        panelGenero.add(rbM);
+        panelGenero.add(rbF);
+        panelGenero.add(rbO);
+        
         JButton btnRegistrar = crearBoton("Registrar alumno", Estilo.EXITO);
         JButton btnEliminar = crearBoton("Eliminar", Estilo.PELIGRO);
         JButton btnVolver = crearBoton("Volver", Estilo.NEUTRO);
@@ -57,6 +80,12 @@ public class AlumnoVista extends BaseFrame {
         panelFormulario.add(txtNombre);
         panelFormulario.add(crearEtiqueta("Apellido:"));
         panelFormulario.add(txtApellido);
+        panelFormulario.add(crearEtiqueta("Nacionalidad:"));
+        panelFormulario.add(txtNacionalidad);
+        panelFormulario.add(crearEtiqueta("Género:"));
+        panelFormulario.add(panelGenero);
+        
+        
         panelFormulario.add(btnRegistrar);
         panelFormulario.add(btnEliminar);
         panelFormulario.add(btnVolver);
@@ -71,18 +100,23 @@ public class AlumnoVista extends BaseFrame {
     private void registrarAlumno() {
         String nombre = txtNombre.getText().trim();
         String apellido = txtApellido.getText().trim();
+        String nacionalidad = txtNacionalidad.getText().trim();
 
-        if (nombre.isEmpty() || apellido.isEmpty()) {
-            mostrarError("Completa el nombre y el apellido.");
+        if (nombre.isEmpty() || apellido.isEmpty() || nacionalidad.isEmpty()){
+            mostrarError("Completa todos los datos.");
             return;
         }
-
+        
+        String genero = obtenerGeneroSeleccionado();
+        
         try {
-            Alumno alumno = new Alumno(nombre, apellido);
+            Alumno alumno = new Alumno(nombre, apellido, genero, nacionalidad);
             colegio.agregarAlumno(alumno);
             String mensaje = "Alumno registrado. ID: " + alumno.obtenerId();
             txtNombre.setText("");
             txtApellido.setText("");
+            txtApellido.setText("");
+            txtNacionalidad.setText("");
             actualizarTabla();
             JOptionPane.showMessageDialog(this, mensaje);
         } catch (RuntimeException ex) {
@@ -121,6 +155,20 @@ public class AlumnoVista extends BaseFrame {
             mostrarError(ex.getMessage());
         }
     }
+    
+    private String obtenerGeneroSeleccionado() {
+        if (rbF != null && rbF.isSelected()) {
+            return "F";
+        }
+        if (rbO != null && rbO.isSelected()) {
+            return "O";
+        }
+        
+        if (rbM != null && rbM.isSelected()) {
+            return "M";
+        }
+        return "";
+    }
 
     private void actualizarTabla() {
         modeloAlumnos.setRowCount(0);
@@ -136,6 +184,8 @@ public class AlumnoVista extends BaseFrame {
                 alumno.obtenerId(),
                 alumno.getNombre(),
                 alumno.getApellido(),
+                alumno.getGenero(),
+                alumno.getNacionalidad(),
                 alumno.getNotas().size(),
                 promedio
             });

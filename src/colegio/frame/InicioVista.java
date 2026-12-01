@@ -32,10 +32,10 @@ public class InicioVista extends BaseFrame {
         panelBotones.setBackground(Estilo.FONDO);
         panelBotones.setBorder(BorderFactory.createEmptyBorder(55, 230, 55, 230));
 
-        JButton btnRegistros = crearBoton("1. Registros y consultas", Estilo.PRIMARIO);
-        JButton btnGestion = crearBoton("2. Gestión académica", Estilo.PRIMARIO);
-        JButton btnReportes = crearBoton("3. Reportes", Estilo.PRIMARIO);
-        JButton btnSalir = crearBoton("Salir", Estilo.NEUTRO);
+        JButton btnRegistros = crearBoton("1. REGISTROS Y CONSULTAS", Estilo.PRIMARIO);
+        JButton btnGestion = crearBoton("2. GESTIÓN ACADÉMICA", Estilo.PRIMARIO);
+        JButton btnReportes = crearBoton("3. REPORTES", Estilo.PRIMARIO);
+        JButton btnSalir = crearBoton("SALIR", Estilo.NEUTRO);
 
         panelBotones.add(btnRegistros);
         panelBotones.add(btnGestion);

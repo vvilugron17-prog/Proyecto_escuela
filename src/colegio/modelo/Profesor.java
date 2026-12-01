@@ -14,14 +14,27 @@ public class Profesor extends Persona implements Identificable {
     private final String id;
     private String especialidad;
 
-    public Profesor(String nombre, String apellido, String especialidad) {
-        super(nombre, apellido);
+    public Profesor(String nombre, String apellido, String genero, String nacionalidad, String especialidad) {
+        super(nombre, apellido, genero, nacionalidad);
         this.id = "P" + contadorId++;
         this.especialidad = especialidad.trim();
     }
 
     public static void sincronizarContadorId(ArrayList<Profesor> profesores) {
-        contadorId = profesores.size() + 1;
+        if(profesores != null){
+            int idMaximo = 0;
+            for(int i = 0; i < profesores.size(); i++){
+                String profesor = profesores.get(i).obtenerId();
+                String soloNumero = profesor.replaceAll("\\D+", ""); //Elimina todos los carácteres menos los que son números
+                int idProfesor = Integer.parseInt(soloNumero); //Transformo el número de ID tipo String a int
+                
+                if(idProfesor > idMaximo){
+                    idMaximo = idProfesor;
+                }
+             
+            }
+            contadorId = idMaximo + 1;
+        }  
     }
 
 

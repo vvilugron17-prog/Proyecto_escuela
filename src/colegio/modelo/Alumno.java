@@ -18,15 +18,29 @@ public class Alumno extends Persona implements Identificable, Rankeable, Compara
     private final ArrayList<Double> notas;
     private double promedioNotas;
 
-    public Alumno(String nombre, String apellido) {
-        super(nombre, apellido);
+    public Alumno(String nombre, String apellido, String genero, String nacionalidad) {
+        super(nombre, apellido, genero, nacionalidad);
         this.id = "A" + contadorId++;
         this.notas = new ArrayList<>();
     }
 
     // [REQUISITO: Persistencia] Recupera la secuencia de identificadores despues de cargar.
+    //ACTUALIZADO PARA EVITAR BUG EN LA INTERFAZ GRÁFICA
     public static void sincronizarContadorId(ArrayList<Alumno> alumnos) {
-        contadorId = alumnos.size() + 1;
+        if(alumnos != null){
+            int idMaximo = 0;
+            for(int i = 0; i < alumnos.size(); i++){
+                String alumno = alumnos.get(i).obtenerId();
+                String soloNumero = alumno.replaceAll("\\D+", ""); //Elimina todos los carácteres menos los que son números
+                int idAlumno = Integer.parseInt(soloNumero); //Transformo el número de ID tipo String a int
+                
+                if(idAlumno > idMaximo){
+                    idMaximo = idAlumno;
+                }
+             
+            }
+            contadorId = idMaximo + 1;
+        }  
     }
 
     // [REQUISITO: Excepciones]
