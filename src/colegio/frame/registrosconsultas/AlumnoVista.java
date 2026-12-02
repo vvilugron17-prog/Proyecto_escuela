@@ -23,9 +23,9 @@ public class AlumnoVista extends BaseFrame {
     private JTextField txtNombre;
     private JTextField txtApellido;
     private JTextField txtNacionalidad;
-    JRadioButton rbM = new JRadioButton("Masculino");
-    JRadioButton rbF = new JRadioButton("Femenino");
-    JRadioButton rbO = new JRadioButton("Otro");
+    private JRadioButton rbM;
+    private JRadioButton rbF;
+    private JRadioButton rbO;
 
     public AlumnoVista(Colegio colegio) {
         super("Gestion escolar - Alumnos", colegio);
@@ -51,15 +51,16 @@ public class AlumnoVista extends BaseFrame {
         add(new JScrollPane(tabla), BorderLayout.CENTER);
 
         JPanel panelFormulario = crearPanelFormulario();
-        panelFormulario.setLayout(new GridLayout(2, 4, 5, 5));
+        panelFormulario.setLayout(new GridLayout(3, 4, 5, 5));
 
         txtNombre = crearCampoTexto(10);
         txtApellido = crearCampoTexto(10);
         txtNacionalidad = crearCampoTexto(10);
         
-        JRadioButton rbM = new JRadioButton("Masculino");
-        JRadioButton rbF = new JRadioButton("Femenino");
-        JRadioButton rbO = new JRadioButton("Otro");
+        //Botones de Selección Múltiple (Solo se permite 1 a la vez)
+        rbM = new JRadioButton("M");
+        rbF = new JRadioButton("F");
+        rbO = new JRadioButton("O");
         rbM.setSelected(true);
         
         ButtonGroup generos = new ButtonGroup();
@@ -115,8 +116,8 @@ public class AlumnoVista extends BaseFrame {
             String mensaje = "Alumno registrado. ID: " + alumno.obtenerId();
             txtNombre.setText("");
             txtApellido.setText("");
-            txtApellido.setText("");
             txtNacionalidad.setText("");
+            rbM.setSelected(true);
             actualizarTabla();
             JOptionPane.showMessageDialog(this, mensaje);
         } catch (RuntimeException ex) {
@@ -156,6 +157,7 @@ public class AlumnoVista extends BaseFrame {
         }
     }
     
+    //Le asigna a un Alumno su género dependiendo de lo que escogió en la interfaz
     private String obtenerGeneroSeleccionado() {
         if (rbF != null && rbF.isSelected()) {
             return "F";
