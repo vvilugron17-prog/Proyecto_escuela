@@ -2,43 +2,69 @@ package colegio.frame.reportes;
 
 import colegio.frame.BaseFrame;
 import colegio.frame.Estilo;
-import colegio.frame.InicioVista;
-
 import colegio.gestion.Colegio;
+import colegio.modelo.Alumno;
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
 
-// aqui mostramos el ranking de alumnos segun sus notas
+// Ventana con el ranking que entrega el backend.
 public class RankingVista extends BaseFrame {
 
-    public RankingVista(Colegio colegio) {
-        super("Gestion escolar - Ranking", colegio);
-        construirVista();
-    }
+    private DefaultTableModel modelo;
+    private JTable tabla;
+    private JLabel lblEstado;
 
-    @Override
-    public void mostrar() {
-        setVisible(true);
+    public RankingVista(Colegio colegio) {
+        super("Gestión escolar - Ranking", colegio);
+        construirVista();
+        actualizarTabla();
     }
 
     @Override
     public void construirVista() {
-            setLayout(new BorderLayout(10, 10));
-     
-        add(crearTitulo("Ranking"), BorderLayout.NORTH);
-        JPanel panelBotones = new JPanel(new GridLayout(2, 1, 10, 10));
-        panelBotones.setBackground(Estilo.FONDO);
+        setLayout(new BorderLayout(10, 10));
+        add(crearTitulo("Ranking de alumnos"), BorderLayout.NORTH);
+        modelo = crearModelo(new String[]{"Posición", "ID", "Nombre", "Apellido", "Cantidad de notas", "Promedio"});
+        tabla = crearTabla(modelo);
+        add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        JButton btnRanking = crearBoton(
-                "Ranking (sin implementar)", Estilo.NEUTRO);
+        lblEstado = crearEtiqueta(" ");
+        JPanel panelInferior = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        panelInferior.setBackground(Estilo.FONDO);
         JButton btnVolver = crearBoton("Volver", Estilo.NEUTRO);
+        panelInferior.add(lblEstado);
+        panelInferior.add(btnVolver);
+        add(panelInferior, BorderLayout.SOUTH);
 
-        panelBotones.add(btnRanking);
-        panelBotones.add(btnVolver);
-        add(panelBotones, BorderLayout.CENTER);
+        btnVolver.addActionListener((ActionEvent e) -> {
+            cambiarVentana(new ReportesVista(colegio));
+        });
+    }
 
-        btnVolver.addActionListener(e -> cambiarVentana(new InicioVista(colegio)));
-
-}}
+    private void actualizarTabla() {
+        limpiarTabla(modelo);
+        int posicion = 1;
+        for (Alumno alumno : colegio.obtenerRankingAlumnos()) {
+            int cantidadNotas = alumno.getNotas().size();
+            String promedio = "Sin notas";
+            if (cantidadNotas > 0) {
+                promedio = String.format("%.2f", alumno.getPromedioNotas());
+            }
+            modelo.addRow(new Object[]{posicion, alumno.obtenerId(), alumno.getNombre(),
+                alumno.getApellido(), cantidadNotas, promedio});
+            posicion++;
+        }
+        if (modelo.getRowCount() == 0) {
+            lblEstado.setText("No hay alumnos registrados.");
+        } else {
+            lblEstado.setText("Ranking cargado.");
+        }
+    }
+}

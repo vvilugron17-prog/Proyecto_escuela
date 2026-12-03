@@ -12,7 +12,9 @@ import javax.swing.SwingUtilities;
 public class Main {
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
             // Se intenta recuperar el Colegio guardado. Solo se precarga cuando
             // el archivo todavía no existe 
             File archivoDatos = new File("colegio_datos.dat");
@@ -33,6 +35,7 @@ public class Main {
             }
 
             new InicioVista(colegio).mostrar();
+            }
         });
     }
 }

@@ -2,67 +2,72 @@ package colegio.frame.reportes;
 
 import colegio.frame.BaseFrame;
 import colegio.frame.Estilo;
-
 import colegio.gestion.Colegio;
 import colegio.modelo.Alumno;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
-import org.jfree.chart.*;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
 import org.jfree.data.category.DefaultCategoryDataset;
 
-// TAREA 3. Aqui utilizamos la libreria externa
+// Ventana independiente con el gráfico de promedios.
 public class PromediosVista extends BaseFrame {
 
-    private ChartPanel panelGrafico;
+    private JPanel panelContenedorGrafico;
+    private JLabel lblEstado;
 
-    
     public PromediosVista(Colegio colegio) {
-        super("Gestion escolar - Promedios", colegio);
+        super("Gestión escolar - Promedios", colegio);
         construirVista();
         actualizarGrafico();
     }
-    
 
-    @Override
-    public void mostrar() {
-        setVisible(true);
-    }
-
-    //Crea la ventana donde se encuentra el gráfico con los promedios BOTON: Reportes -> Promedios
     @Override
     public void construirVista() {
         setLayout(new BorderLayout(10, 10));
-        add(crearTitulo("Promedios"), BorderLayout.NORTH);
+        add(crearTitulo("Promedios de alumnos"), BorderLayout.NORTH);
+        panelContenedorGrafico = new JPanel(new BorderLayout());
+        panelContenedorGrafico.setBackground(Estilo.FONDO);
+        add(panelContenedorGrafico, BorderLayout.CENTER);
 
-        panelGrafico = new ChartPanel(crearGraficoPromedios()); //Llama al método para crear el gráfico con los promedios
-        add(panelGrafico, BorderLayout.CENTER);
+        JPanel panelInferior = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        panelInferior.setBackground(Estilo.FONDO);
+        lblEstado = crearEtiqueta(" ");
+        JButton btnVolver = crearBoton("Volver", Estilo.NEUTRO);
+        panelInferior.add(lblEstado);
+        panelInferior.add(btnVolver);
+        add(panelInferior, BorderLayout.SOUTH);
 
-        JPanel panelBotones = crearPanelFormulario(); //Método llamado desde BaseFrame
-        JButton btnActualizar = crearBoton("Actualizar", Estilo.PRIMARIO); //Botón para actualizar los promedios
-        JButton btnVolver = crearBoton("Volver", Estilo.NEUTRO); //Botón para volver al último menú
-        panelBotones.add(btnActualizar);
-        panelBotones.add(btnVolver);
-        add(panelBotones, BorderLayout.SOUTH);
-
-        btnActualizar.addActionListener(e -> actualizarGrafico()); //Llama al método de actualizarGráfico
-        btnVolver.addActionListener(e -> cambiarVentana(new ReportesVista(colegio))); //Vuelve al menú de ReportesVista
+        btnVolver.addActionListener((ActionEvent e) -> {
+            cambiarVentana(new ReportesVista(colegio));
+        });
     }
 
     private void actualizarGrafico() {
-        panelGrafico.setChart(crearGraficoPromedios());
-    }
-
-    private JFreeChart crearGraficoPromedios() {
         DefaultCategoryDataset datos = new DefaultCategoryDataset();
-        //Recorre la lista de Alumnos con un ciclo for
         for (Alumno alumno : colegio.getAlumnos()) {
             if (!alumno.getNotas().isEmpty()) {
-                String nombre = alumno.getNombre() + " " + alumno.getApellido(); //Nombre y apellido del alumno
-                datos.addValue(alumno.getPromedioNotas(), "Promedio", nombre); //Promedio del alumno
+                String nombre = alumno.getNombre() + " " + alumno.getApellido()
+                        + " (" + alumno.obtenerId() + ")";
+                datos.addValue(alumno.getPromedioNotas(), "Promedio", nombre);
             }
         }
-        return ChartFactory.createBarChart("Promedio de notas por alumno",
-                "Alumno", "Promedio", datos);
+
+        panelContenedorGrafico.removeAll();
+        if (datos.getColumnCount() == 0) {
+            lblEstado.setText("No existen promedios disponibles.");
+        } else {
+            JFreeChart grafico = ChartFactory.createBarChart(
+                    "Promedio de notas por alumno", "Alumno", "Promedio", datos);
+            panelContenedorGrafico.add(new ChartPanel(grafico), BorderLayout.CENTER);
+            lblEstado.setText("Gráfico cargado.");
+        }
+        panelContenedorGrafico.revalidate();
+        panelContenedorGrafico.repaint();
     }
 }

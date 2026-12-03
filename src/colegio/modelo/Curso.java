@@ -108,6 +108,19 @@ public abstract class Curso implements Identificable, Serializable, Comparable<C
         return new ArrayList<>(alumnos);
     }
 
+    // Quita de este curso al alumno que tenga el ID indicado.
+    public void quitarAlumno(String alumnoId) {
+        if (alumnoId == null || alumnoId.trim().isEmpty()) {
+            return;
+        }
+
+        for (int i = alumnos.size() - 1; i >= 0; i--) {
+            if (alumnos.get(i).obtenerId().equalsIgnoreCase(alumnoId.trim())) {
+                alumnos.remove(i);
+            }
+        }
+    }
+
     public NivelCurso getNivelCurso() {
         return nivelCurso;
     }
@@ -128,6 +141,11 @@ public abstract class Curso implements Identificable, Serializable, Comparable<C
             throw new IllegalArgumentException("El curso ya tiene un profesor.");
         }
         this.profesor = profesor;
+    }
+
+    // Deja el curso sin profesor asignado.
+    public void quitarProfesor() {
+        profesor = null;
     }
 
     public void setCupoMaximo(int cupoMaximo) {

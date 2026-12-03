@@ -36,38 +36,54 @@ public class Menu {
             opcion = leerOpcion();
 
             switch (opcion) {
-                // Opcion 1: Crear un curso nuevo.
-                case 1 -> crearNuevoCurso();
-                // Opcion 2: Registrar un alumno.
-                case 2 -> ingresarNuevoAlumno();
-                // Opcion 3: Registrar un profesor.
-                case 3 -> ingresarNuevoProfesor();
-                // Opcion 4: Mostrar todos los cursos.
-                case 4 -> mostrarCursos();
-                // Opcion 5: Mostrar todos los alumnos.
-                case 5 -> mostrarAlumnos();
-                // Opcion 6: Mostrar todos los profesores.
-                case 6 -> mostrarProfesores();
-                // Opcion 7: Entrar a la gestion de cursos.
-                case 7 -> gestionarCursos();
-                // Opcion 8: Buscar un curso.
-                case 8 -> buscarCursoPorId();
-                // Opcion 9: Buscar un alumno.
-                case 9 -> buscarAlumnoPorId();
-                // Opcion 10: Buscar un profesor.
-                case 10 -> buscarProfesorPorId();
-                // Opcion 11: Mostrar el ranking.
-                case 11 -> mostrarRanking();
-                // Opcion 12: Mostrar el historial.
-                case 12 -> mostrarHistorial();
-                // Opcion 0: Guardar y salir.
-                case 0 -> {
-                    colegio.guardar();
-                    System.out.println("Saliendo.");
-                }
-                case -1 -> {
-                }
-                default -> System.out.println("Opcion no valida. Elija una opcion del menu.");
+                case 1:
+                    crearNuevoCurso();
+                    break;
+                case 2:
+                    ingresarNuevoAlumno();
+                    break;
+                case 3:
+                    ingresarNuevoProfesor();
+                    break;
+                case 4:
+                    mostrarCursos();
+                    break;
+                case 5:
+                    mostrarAlumnos();
+                    break;
+                case 6:
+                    mostrarProfesores();
+                    break;
+                case 7:
+                    gestionarCursos();
+                    break;
+                case 8:
+                    buscarCursoPorId();
+                    break;
+                case 9:
+                    buscarAlumnoPorId();
+                    break;
+                case 10:
+                    buscarProfesorPorId();
+                    break;
+                case 11:
+                    mostrarRanking();
+                    break;
+                case 12:
+                    mostrarHistorial();
+                    break;
+                case 0:
+                    if (colegio.guardar()) {
+                        System.out.println("Datos guardados. Saliendo.");
+                    } else {
+                        System.out.println("No se pudieron guardar los datos.");
+                    }
+                    break;
+                case -1:
+                    break;
+                default:
+                    System.out.println("Opcion no valida. Elija una opcion del menu.");
+                    break;
             }
         } while (opcion != 0);
     }
@@ -187,18 +203,23 @@ public class Menu {
             opcion = leerOpcion();
 
             switch (opcion) {
-                // Opcion 1: Crear un curso de matematica.
-                case 1 -> cursoMatematica();
-                // Opcion 2: Crear un curso de ciencias.
-                case 2 -> cursoCiencia();
-                // Opcion 3: Crear un curso de artes.
-                case 3 -> cursoArte();
-
-                // Opcion 0: Volver al menu principal.
-                case 0 -> System.out.println("Volviendo al menu principal.\n");
-
-                case -1 -> {}
-                default -> System.out.println("Opcion no valida. Elija una opcion del menu.");
+                case 1:
+                    cursoMatematica();
+                    break;
+                case 2:
+                    cursoCiencia();
+                    break;
+                case 3:
+                    cursoArte();
+                    break;
+                case 0:
+                    System.out.println("Volviendo al menu principal.\n");
+                    break;
+                case -1:
+                    break;
+                default:
+                    System.out.println("Opcion no valida. Elija una opcion del menu.");
+                    break;
             }
 
         }
@@ -431,20 +452,26 @@ public class Menu {
             opcion = leerOpcion();
 
             switch (opcion) {
-                // Opcion 1: Asignar un profesor.
-                case 1 -> asignarProfesorACurso();
-                // Opcion 2: Inscribir un alumno.
-                case 2 -> inscribirAlumnoEnCurso();
-                // Opcion 3: Registrar una nota.
-                case 3 -> registrarNota();
-                // Opcion 4: Consultar las notas de un alumno.
-                case 4 -> notasAlumno();
-
-                // Opcion 0: Volver al menu principal.
-                case 0 -> System.out.println("Volviendo al menu principal.\n");
-
-                case -1 -> {}
-                default -> System.out.println("Opcion invalida. Elija una opcion del menu.\n");
+                case 1:
+                    asignarProfesorACurso();
+                    break;
+                case 2:
+                    inscribirAlumnoEnCurso();
+                    break;
+                case 3:
+                    registrarNota();
+                    break;
+                case 4:
+                    notasAlumno();
+                    break;
+                case 0:
+                    System.out.println("Volviendo al menu principal.\n");
+                    break;
+                case -1:
+                    break;
+                default:
+                    System.out.println("Opcion invalida. Elija una opcion del menu.\n");
+                    break;
             }
 
         }
@@ -685,16 +712,20 @@ public class Menu {
                 opcion = leerOpcion();
 
                 switch (opcion) {
-                    // Opcion 1: Mostrar el promedio.
-                    case 1 -> promedioNotasAlumno(alumnoEncontrado);
-                    // Opcion 2: Mostrar la lista de notas.
-                    case 2 -> listaNotasAlumno(alumnoEncontrado);
-
-                    // Opcion 0: Volver al menu anterior.
-                    case 0 -> System.out.println("Volviendo al ultimo menu.\n");
-
-                    case -1 -> {}
-                    default -> System.out.println("Opcion invalida. Elija una opcion del menu.\n");
+                    case 1:
+                        promedioNotasAlumno(alumnoEncontrado);
+                        break;
+                    case 2:
+                        listaNotasAlumno(alumnoEncontrado);
+                        break;
+                    case 0:
+                        System.out.println("Volviendo al ultimo menu.\n");
+                        break;
+                    case -1:
+                        break;
+                    default:
+                        System.out.println("Opcion invalida. Elija una opcion del menu.\n");
+                        break;
                 }
             }
 
@@ -780,12 +811,17 @@ public class Menu {
 
 
             switch (opcion) {
-                // Opcion 1: Confirmar la operacion.
-                case 1 -> {System.out.println("Decidio continuar con el proceso\n");}
-                // Opcion 2: Cancelar la operacion.
-                case 2 -> {System.out.println("Decidio cancelar el proceso\n");}
-                case -1 -> {}
-                default -> System.out.println("Opcion no valida. Elija una opcion del menu.\n");
+                case 1:
+                    System.out.println("Decidio continuar con el proceso\n");
+                    break;
+                case 2:
+                    System.out.println("Decidio cancelar el proceso\n");
+                    break;
+                case -1:
+                    break;
+                default:
+                    System.out.println("Opcion no valida. Elija una opcion del menu.\n");
+                    break;
             }
         }
 

@@ -1,6 +1,7 @@
 package colegio.gestion;
 
 import colegio.enums.TipoOperacion;
+import colegio.interfaces.Identificable;
 import colegio.modelo.Alumno;
 import colegio.modelo.Curso;
 import colegio.modelo.Operacion;
@@ -9,11 +10,16 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -38,23 +44,29 @@ public class Colegio implements Serializable {
         return NOMBRE_COLEGIO;
     }
 
+    // Los HashMap no guardan orden: las listas se entregan ordenadas por el número del ID
+    // para que las tablas y listas desplegables siempre se vean igual (A2 antes que A10).
     public ArrayList<Alumno> getAlumnos() {
-        return new ArrayList<>(alumnosPorId.values());
+        ArrayList<Alumno> lista = new ArrayList<>(alumnosPorId.values());
+        Collections.sort(lista, new ComparadorPorId());
+        return lista;
     }
 
     public ArrayList<Profesor> getProfesores() {
-        return new ArrayList<>(profesoresPorId.values());
+        ArrayList<Profesor> lista = new ArrayList<>(profesoresPorId.values());
+        Collections.sort(lista, new ComparadorPorId());
+        return lista;
     }
 
     public ArrayList<Curso> getCursos() {
-        return new ArrayList<>(cursosPorId.values());
+        ArrayList<Curso> lista = new ArrayList<>(cursosPorId.values());
+        Collections.sort(lista, new ComparadorPorId());
+        return lista;
     }
 
     public ArrayList<Operacion> getHistorial() {
         return new ArrayList<>(historial);
     }
-
-    
 
     public void agregarAlumno(Alumno alumno) {
         if (alumno == null) {
@@ -111,8 +123,6 @@ public class Colegio implements Serializable {
                 "Se registro el curso " + curso.getNombre() + " con ID " + id + ".");
     }
 
-    
-
     // [REQUISITO: Static y Final] Metodo utilitario que no depende de un objeto Colegio.
     public static String normalizarId(String id) {
         if (id == null) {
@@ -144,7 +154,53 @@ public class Colegio implements Serializable {
         }
         return cursosPorId.get(idNormalizado);
     }
-    
+
+    // Elimina un curso del registro central y conserva el historial.
+    public void eliminarCurso(String id) {
+        String idNormalizado = normalizarId(id);
+        if (idNormalizado == null || idNormalizado.isEmpty()) {
+            throw new IllegalArgumentException("El ID del curso es obligatorio.");
+        }
+
+        Curso eliminado = cursosPorId.remove(idNormalizado);
+        if (eliminado == null) {
+            throw new IllegalArgumentException("No existe un curso con ese ID.");
+        }
+
+        registrar(TipoOperacion.ELIMINACION_CURSO,
+                "Se elimino el curso " + eliminado.getNombre()
+                + " con ID " + eliminado.obtenerId() + ".");
+    }
+
+    // Elimina un profesor y lo desasigna de los cursos que tenia a su cargo.
+    public void eliminarProfesor(String id) {
+        String idNormalizado = normalizarId(id);
+        if (idNormalizado == null || idNormalizado.isEmpty()) {
+            throw new IllegalArgumentException("El ID del profesor es obligatorio.");
+        }
+
+        Profesor eliminado = profesoresPorId.get(idNormalizado);
+        if (eliminado == null) {
+            throw new IllegalArgumentException("No existe un profesor con ese ID.");
+        }
+
+        // Primero se quita la asignacion del profesor en todos sus cursos.
+        for (Curso curso : cursosPorId.values()) {
+            Profesor profesorAsignado = curso.getProfesor();
+            if (profesorAsignado != null
+                    && idNormalizado.equals(normalizarId(profesorAsignado.obtenerId()))) {
+                curso.quitarProfesor();
+            }
+        }
+
+        // Despues se elimina al profesor del registro central.
+        profesoresPorId.remove(idNormalizado);
+
+        // Se conserva el historial anterior y se registra la eliminacion.
+        registrar(TipoOperacion.ELIMINACION_PROFESOR,
+                "Se elimino el profesor " + eliminado.getNombre() + " "
+                + eliminado.getApellido() + " con ID " + eliminado.obtenerId() + ".");
+    }
 
     // Devuelve los cursos en los que esta inscrito un alumno.
     public ArrayList<Curso> obtenerCursosAlumno(String alumnoId) {
@@ -235,34 +291,68 @@ public class Colegio implements Serializable {
     }
 
     public void eliminarAlumno(String id) {
-    String idNormalizado = normalizarId(id);
-    if (idNormalizado == null || idNormalizado.isEmpty()) {
-        throw new IllegalArgumentException("Error");
+        String idNormalizado = normalizarId(id);
+        if (idNormalizado == null || idNormalizado.isEmpty()) {
+            throw new IllegalArgumentException("Debes indicar un ID de alumno valido.");
+        }
+
+        Alumno eliminado = alumnosPorId.get(idNormalizado);
+        if (eliminado == null) {
+            throw new IllegalArgumentException("No existe un alumno con ese ID.");
+        }
+
+        // Primero se quita al alumno de los cursos donde estaba inscrito.
+        for (Curso curso : cursosPorId.values()) {
+            curso.quitarAlumno(idNormalizado);
+        }
+
+        // Despues se elimina del registro central de alumnos.
+        alumnosPorId.remove(idNormalizado);
+
+        // Se conserva el historial anterior y se agrega la eliminacion.
+        registrar(TipoOperacion.ELIMINACION_ALUMNO,
+                "Se elimino el alumno " + eliminado.getNombre() + " "
+                + eliminado.getApellido() + ".",
+                eliminado.obtenerId());
     }
 
-    Alumno eliminado = alumnosPorId.remove(idNormalizado);
-    if (eliminado == null) {
-        throw new IllegalArgumentException("Error");
-    }
-
-    for (Curso curso : cursosPorId.values()) {
-        curso.getAlumnos().removeIf(a ->
-                idNormalizado.equals(normalizarId(a.obtenerId())));
-    }
-
-    registrar(TipoOperacion.REGISTRO_ALUMNO,
-            "Se elimino el alumno " + eliminado.getNombre() + " " + eliminado.getApellido() + ".",
-            eliminado.obtenerId());
-}
-
-    // [REQUISITO: Persistencia]
-    public void guardar() {
+    // Guarda primero en un archivo temporal para no destruir el archivo anterior si falla.
+    public boolean guardar() {
+        Path archivo = Paths.get(ARCHIVO_DATOS);
+        Path temporal = Paths.get(ARCHIVO_DATOS + ".tmp");
         try (ObjectOutputStream oos = new ObjectOutputStream(
-                new FileOutputStream(ARCHIVO_DATOS))) {
+                new FileOutputStream(temporal.toFile()))) {
             oos.writeObject(this);
-            System.out.println("Datos guardados correctamente.");
+            oos.flush();
         } catch (IOException e) {
             System.out.println("Error al guardar: " + e.getMessage());
+            try {
+                Files.deleteIfExists(temporal);
+            } catch (IOException error) {
+                System.out.println("No se pudo eliminar el archivo temporal.");
+            }
+            return false;
+        }
+
+        try {
+            Files.move(temporal, archivo, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+            System.out.println("Datos guardados correctamente.");
+            return true;
+        } catch (IOException e) {
+            try {
+                Files.move(temporal, archivo, StandardCopyOption.REPLACE_EXISTING);
+                System.out.println("Datos guardados correctamente.");
+                return true;
+            } catch (IOException error) {
+                System.out.println("Error al guardar: " + error.getMessage());
+                try {
+                    Files.deleteIfExists(temporal);
+                } catch (IOException borrarError) {
+                    System.out.println("No se pudo eliminar el archivo temporal.");
+                }
+                return false;
+            }
         }
     }
 
@@ -277,6 +367,10 @@ public class Colegio implements Serializable {
         try (ObjectInputStream ois = new ObjectInputStream(
                 new FileInputStream(archivo))) {
             Colegio colegio = (Colegio) ois.readObject();
+            if (colegio == null) {
+                System.out.println("El archivo no contiene un colegio valido.");
+                return null;
+            }
 
             Curso.sincronizarContadorId(colegio.getCursos());
             Alumno.sincronizarContadorId(colegio.getAlumnos()); 
@@ -304,8 +398,17 @@ public class Colegio implements Serializable {
     private void registrar(TipoOperacion tipo, String descripcion, String alumnoId) {
         historial.add(new Operacion(tipo, descripcion, alumnoId));
     }
-   
-    private void idMaximoAlumno(ArrayList<Alumno> alumno){
-        int id = 0;
+
+    // Compara dos objetos con ID (A1, P3, CUR-2) usando solo la parte numérica del ID.
+    private static class ComparadorPorId implements Comparator<Identificable> {
+
+        @Override
+        public int compare(Identificable a, Identificable b) {
+            return Integer.compare(numeroDeId(a.obtenerId()), numeroDeId(b.obtenerId()));
+        }
+
+        private int numeroDeId(String id) {
+            return Integer.parseInt(id.replaceAll("\\D+", ""));
+        }
     }
 }

@@ -6,8 +6,9 @@ import colegio.gestion.Colegio;
 import colegio.modelo.Alumno;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
-import javax.swing.ButtonGroup;
+import java.awt.event.ActionEvent;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
@@ -16,6 +17,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
+// Ventana para registrar, buscar y eliminar alumnos.
 public class AlumnoVista extends BaseFrame {
 
     private DefaultTableModel modeloAlumnos;
@@ -23,19 +25,16 @@ public class AlumnoVista extends BaseFrame {
     private JTextField txtNombre;
     private JTextField txtApellido;
     private JTextField txtNacionalidad;
+    private JTextField txtBuscarId;
+    private JLabel lblResultados;
     private JRadioButton rbM;
     private JRadioButton rbF;
     private JRadioButton rbO;
 
     public AlumnoVista(Colegio colegio) {
-        super("Gestion escolar - Alumnos", colegio);
+        super("Gestión escolar - Alumnos", colegio);
         construirVista();
         actualizarTabla();
-    }
-
-    @Override
-    public void mostrar() {
-        setVisible(true);
     }
 
     @Override
@@ -43,39 +42,43 @@ public class AlumnoVista extends BaseFrame {
         setLayout(new BorderLayout(10, 10));
         add(crearTitulo("Alumnos"), BorderLayout.NORTH);
 
-        String[] columnas = {"ID", "Nombre", "Apellido", "Género" ,"Nacionalidad", "Cantidad de notas", "Promedio"};
+        String[] columnas = {
+            "ID", "Nombre", "Apellido", "Género", "Nacionalidad",
+            "Cantidad de notas", "Promedio"
+        };
         modeloAlumnos = crearModelo(columnas);
-        
-        //TAREA 1. Aqui creamos la tabla. La logica interna esta en BaseFrame
-        tabla = crearTabla(modeloAlumnos);
-        add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        JPanel panelFormulario = crearPanelFormulario();
-        panelFormulario.setLayout(new GridLayout(3, 4, 5, 5));
+        tabla = crearTabla(modeloAlumnos);
+        tabla.setAutoCreateRowSorter(true);
+
+        txtBuscarId = crearCampoTexto(12);
+        lblResultados = crearEtiqueta(" ");
+        JButton btnBuscar = crearBoton("Buscar", Estilo.PRIMARIO);
+        JButton btnMostrarTodos = crearBoton("Mostrar todos", Estilo.NEUTRO);
+
+        JPanel panelCentral = new JPanel(new BorderLayout(5, 5));
+        panelCentral.setBackground(Estilo.FONDO);
+        panelCentral.add(crearPanelBusqueda(txtBuscarId, btnBuscar, btnMostrarTodos,
+                lblResultados, "A1"), BorderLayout.NORTH);
+        panelCentral.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        add(panelCentral, BorderLayout.CENTER);
+
+        JPanel panelFormulario = new JPanel(new GridLayout(3, 4, 5, 5));
+        panelFormulario.setBackground(Estilo.FONDO);
 
         txtNombre = crearCampoTexto(10);
         txtApellido = crearCampoTexto(10);
         txtNacionalidad = crearCampoTexto(10);
-        
-        //Botones de Selección Múltiple (Solo se permite 1 a la vez)
+
         rbM = new JRadioButton("M");
         rbF = new JRadioButton("F");
         rbO = new JRadioButton("O");
-        rbM.setSelected(true);
-        
-        ButtonGroup generos = new ButtonGroup();
-        generos.add(rbM);
-        generos.add(rbF);
-        generos.add(rbO);
-        
-        JPanel panelGenero = new JPanel(new GridLayout(1, 3, 2, 2));
-        panelGenero.add(rbM);
-        panelGenero.add(rbF);
-        panelGenero.add(rbO);
-        
+
         JButton btnRegistrar = crearBoton("Registrar alumno", Estilo.EXITO);
-        JButton btnEliminar = crearBoton("Eliminar", Estilo.PELIGRO);
+        JButton btnEliminar = crearBoton("Eliminar seleccionado", Estilo.PELIGRO);
         JButton btnVolver = crearBoton("Volver", Estilo.NEUTRO);
+        btnEliminar.setToolTipText("Selecciona un alumno de la tabla para eliminarlo");
+        habilitarBotonConSeleccion(tabla, btnEliminar);
 
         panelFormulario.add(crearEtiqueta("Nombre:"));
         panelFormulario.add(txtNombre);
@@ -83,65 +86,55 @@ public class AlumnoVista extends BaseFrame {
         panelFormulario.add(txtApellido);
         panelFormulario.add(crearEtiqueta("Nacionalidad:"));
         panelFormulario.add(txtNacionalidad);
-        panelFormulario.add(crearEtiqueta("Género:"));
-        panelFormulario.add(panelGenero);
-        
-        
+        panelFormulario.add(crearEtiqueta("Género (M / F / O):"));
+        panelFormulario.add(crearPanelGenero(rbM, rbF, rbO));
         panelFormulario.add(btnRegistrar);
         panelFormulario.add(btnEliminar);
         panelFormulario.add(btnVolver);
+
         add(panelFormulario, BorderLayout.SOUTH);
 
-        btnRegistrar.addActionListener(e -> registrarAlumno());
-        btnEliminar.addActionListener(e -> eliminarAlumnoSeleccionado());
-        btnVolver.addActionListener(e -> cambiarVentana(new RegistrosConsultasVista(colegio)));
+        btnRegistrar.addActionListener((ActionEvent e) -> {
+            registrarAlumno();
+        });
+
+        btnEliminar.addActionListener((ActionEvent e) -> {
+            eliminarAlumnoSeleccionado();
+        });
+
+        btnBuscar.addActionListener((ActionEvent e) -> {
+            buscarAlumno();
+        });
+
+        btnMostrarTodos.addActionListener((ActionEvent e) -> {
+            txtBuscarId.setText("");
+            actualizarTabla();
+        });
+
+        btnVolver.addActionListener((ActionEvent e) -> {
+            cambiarVentana(new RegistrosConsultasVista(colegio));
+        });
     }
-    
 
     private void registrarAlumno() {
         String nombre = txtNombre.getText().trim();
         String apellido = txtApellido.getText().trim();
         String nacionalidad = txtNacionalidad.getText().trim();
 
-        if (nombre.isEmpty() || apellido.isEmpty() || nacionalidad.isEmpty()){
-            mostrarError("Completa todos los datos.");
+        if (nombre.isEmpty() || apellido.isEmpty() || nacionalidad.isEmpty()) {
+            mostrarErrorComun("Completa nombre, apellido y nacionalidad.");
             return;
         }
-        
-        String genero = obtenerGeneroSeleccionado();
-        
-        try {
-            Alumno alumno = new Alumno(nombre, apellido, genero, nacionalidad);
-            colegio.agregarAlumno(alumno);
-            String mensaje = "Alumno registrado. ID: " + alumno.obtenerId();
-            txtNombre.setText("");
-            txtApellido.setText("");
-            txtNacionalidad.setText("");
-            rbM.setSelected(true);
-            actualizarTabla();
-            JOptionPane.showMessageDialog(this, mensaje);
-        } catch (RuntimeException ex) {
-            mostrarError(ex.getMessage());
-        }
-    }
 
-    
-    // TAREA 2. Aqui eliminamos la fila
-    private void eliminarAlumnoSeleccionado() {
-        int fila = tabla.getSelectedRow();
-        if (fila == -1) {
-            mostrarError("Selecciona un alumno de la tabla para eliminarlo.");
-            return;
-        }
-        String idAlumno = modeloAlumnos.getValueAt(fila, 0).toString();
-        String nombre = modeloAlumnos.getValueAt(fila, 1).toString();
-        String apellido = modeloAlumnos.getValueAt(fila, 2).toString();
-
-        int confirmacion = JOptionPane.showConfirmDialog(
-            this,
-            "¿Estas seguro que quieres eliminar a este alumno: " + idAlumno + " " + nombre + " " + apellido + "?",
-            "Confirmar eliminacion",
-            JOptionPane.YES_NO_OPTION
+        String genero = obtenerGenero(rbF, rbO);
+        int confirmacion = JOptionPane.showConfirmDialog(this,
+                "¿Confirmas el registro de este alumno?\n\n"
+                + "Nombre: " + nombre + " " + apellido + "\n"
+                + "Género: " + genero + "\n"
+                + "Nacionalidad: " + nacionalidad,
+                "Confirmar registro",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
         );
 
         if (confirmacion != JOptionPane.YES_OPTION) {
@@ -149,53 +142,85 @@ public class AlumnoVista extends BaseFrame {
         }
 
         try {
-            colegio.eliminarAlumno(idAlumno);
+            Alumno alumno = new Alumno(nombre, apellido, genero, nacionalidad);
+            colegio.agregarAlumno(alumno);
+
+            String mensaje = "Alumno registrado correctamente. ID generado: "
+                    + alumno.obtenerId();
+            limpiarFormulario();
             actualizarTabla();
-            JOptionPane.showMessageDialog(this, "Se a eliminado a " + nombre + " " + apellido);
+            JOptionPane.showMessageDialog(this, mensaje, "Registro exitoso",
+                    JOptionPane.INFORMATION_MESSAGE);
         } catch (RuntimeException ex) {
-            mostrarError(ex.getMessage());
+            mostrarErrorComun(ex.getMessage());
         }
     }
-    
-    //Le asigna a un Alumno su género dependiendo de lo que escogió en la interfaz
-    private String obtenerGeneroSeleccionado() {
-        if (rbF != null && rbF.isSelected()) {
-            return "F";
+
+    private void eliminarAlumnoSeleccionado() {
+        String consecuencia = "También se quitarán sus inscripciones a los cursos.";
+        String resultado = "Sus inscripciones a los cursos fueron eliminadas.";
+        String id = confirmarEliminacionSeleccionada(
+                tabla, modeloAlumnos, "alumno", true, consecuencia);
+        if (id == null) {
+            return;
         }
-        if (rbO != null && rbO.isSelected()) {
-            return "O";
+
+        try {
+            colegio.eliminarAlumno(id);
+            actualizarTabla();
+            mostrarEliminacionExitosa("alumno", id, resultado);
+        } catch (RuntimeException ex) {
+            actualizarTabla();
+            mostrarErrorEliminacion("alumno", ex);
         }
-        
-        if (rbM != null && rbM.isSelected()) {
-            return "M";
+    }
+
+    private void buscarAlumno() {
+        String id = obtenerIdBusqueda(txtBuscarId, "alumno");
+        if (id == null) {
+            return;
         }
-        return "";
+
+        Alumno alumno = colegio.buscarAlumnoPorId(id);
+        if (prepararBusqueda(modeloAlumnos, "alumno", id, alumno != null)) {
+            agregarFilaAlumno(alumno);
+        }
+        mostrarCantidad(lblResultados, modeloAlumnos, "alumnos");
+    }
+
+    private void limpiarFormulario() {
+        txtNombre.setText("");
+        txtApellido.setText("");
+        txtNacionalidad.setText("");
+        rbM.setSelected(true);
+        txtNombre.requestFocus();
     }
 
     private void actualizarTabla() {
-        modeloAlumnos.setRowCount(0);
+        limpiarTabla(modeloAlumnos);
         for (Alumno alumno : colegio.getAlumnos()) {
-            String promedio;
-            if (alumno.getNotas().isEmpty()){
-                promedio = "Sin notas";
-            } 
-            else{
-            promedio = String.format("%.2f", alumno.getPromedioNotas());
-            }
-            modeloAlumnos.addRow(new Object[]{
-                alumno.obtenerId(),
-                alumno.getNombre(),
-                alumno.getApellido(),
-                alumno.getGenero(),
-                alumno.getNacionalidad(),
-                alumno.getNotas().size(),
-                promedio
-            });
+            agregarFilaAlumno(alumno);
         }
+        mostrarCantidad(lblResultados, modeloAlumnos, "alumnos");
     }
 
+    private void agregarFilaAlumno(Alumno alumno) {
+        String promedio;
+        if (alumno.getNotas().isEmpty()) {
+            promedio = "Sin notas";
+        } else {
+            promedio = String.format("%.2f", alumno.getPromedioNotas());
+        }
 
-    private void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje, "No se pudo completar", JOptionPane.ERROR_MESSAGE);
+        modeloAlumnos.addRow(new Object[]{
+            alumno.obtenerId(),
+            alumno.getNombre(),
+            alumno.getApellido(),
+            alumno.getGenero(),
+            alumno.getNacionalidad(),
+            alumno.getNotas().size(),
+            promedio
+        });
     }
+
 }

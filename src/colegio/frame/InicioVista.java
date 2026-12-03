@@ -5,8 +5,7 @@ import colegio.frame.gestionacademica.GestionAcademicaVista;
 import colegio.frame.registrosconsultas.RegistrosConsultasVista;
 import colegio.frame.reportes.ReportesVista;
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
-import javax.swing.BorderFactory;
+import java.awt.event.ActionEvent;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
@@ -19,18 +18,11 @@ public class InicioVista extends BaseFrame {
     }
 
     @Override
-    public void mostrar() {
-        setVisible(true);
-    }
-
-    @Override
     public void construirVista() {
         setLayout(new BorderLayout(10, 10));
         add(crearTitulo(colegio.getNombreColegio()), BorderLayout.NORTH);
 
-        JPanel panelBotones = new JPanel(new GridLayout(4, 1, 10, 10));
-        panelBotones.setBackground(Estilo.FONDO);
-        panelBotones.setBorder(BorderFactory.createEmptyBorder(55, 230, 55, 230));
+        JPanel panelBotones = crearPanelMenu();
 
         JButton btnRegistros = crearBoton("1. REGISTROS Y CONSULTAS", Estilo.PRIMARIO);
         JButton btnGestion = crearBoton("2. GESTIÓN ACADÉMICA", Estilo.PRIMARIO);
@@ -43,9 +35,17 @@ public class InicioVista extends BaseFrame {
         panelBotones.add(btnSalir);
         add(panelBotones, BorderLayout.CENTER);
 
-        btnRegistros.addActionListener(e -> cambiarVentana(new RegistrosConsultasVista(colegio)));
-        btnGestion.addActionListener(e -> cambiarVentana(new GestionAcademicaVista(colegio)));
-        btnReportes.addActionListener(e -> cambiarVentana(new ReportesVista(colegio)));
-        btnSalir.addActionListener(e -> salirDelSistema());
+        btnRegistros.addActionListener((ActionEvent e) -> {
+            cambiarVentana(new RegistrosConsultasVista(colegio));
+        });
+        btnGestion.addActionListener((ActionEvent e) -> {
+            cambiarVentana(new GestionAcademicaVista(colegio));
+        });
+        btnReportes.addActionListener((ActionEvent e) -> {
+            cambiarVentana(new ReportesVista(colegio));
+        });
+        btnSalir.addActionListener((ActionEvent e) -> {
+            salirDelSistema();
+        });
     }
 }
