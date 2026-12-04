@@ -38,14 +38,16 @@ public abstract class BaseFrame extends JFrame {
         this.colegio = colegio;
         setSize(900, 600);
         setMinimumSize(new Dimension(760, 500));
+        getRootPane().setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));//Bordes invisibles
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         getContentPane().setBackground(Estilo.FONDO);
-
+        
+        
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent evento) {
-                salirDelSistema();
+                salirDelSistema(); //Si se selecciona la X de la pestaña, el programa se cerrará
             }
         });
     }
@@ -94,32 +96,39 @@ public abstract class BaseFrame extends JFrame {
 
     private void aplicarEstilo(Container contenedor) {
         for (Component componente : contenedor.getComponents()) {
-            if (componente instanceof JPanel) {
-                componente.setBackground(Estilo.FONDO);
-            } else if (componente instanceof JButton) {
+            if (componente instanceof JPanel) { //Si es un JPanel
+                componente.setBackground(Estilo.FONDO);   
+            } 
+            else if (componente instanceof JButton) { //Si es un botón
                 componente.setFont(Estilo.FUENTE_TEXTO);
                 ((JButton) componente).setFocusPainted(false);
-            } else if (componente instanceof JTextField) {
+            } 
+            else if (componente instanceof JTextField) { //Si es un campo de texto vacío
+                componente.setFont(Estilo.FUENTE_TEXTO);
+                componente.setForeground(Estilo.TEXTO);
+                componente.setBackground(Color.WHITE);                
+            } 
+            else if (componente instanceof JComboBox) { //Si es una lista desplegable
                 componente.setFont(Estilo.FUENTE_TEXTO);
                 componente.setForeground(Estilo.TEXTO);
                 componente.setBackground(Color.WHITE);
-            } else if (componente instanceof JComboBox) {
-                componente.setFont(Estilo.FUENTE_TEXTO);
-                componente.setForeground(Estilo.TEXTO);
-                componente.setBackground(Color.WHITE);
-            } else if (componente instanceof JRadioButton) {
+            } 
+            else if (componente instanceof JRadioButton) { //Si es una opción donde el usuario elije una sola alternativa dentro de un grupo.
                 componente.setFont(Estilo.FUENTE_TEXTO);
                 componente.setForeground(Estilo.TEXTO);
                 componente.setBackground(Estilo.FONDO);
-            } else if (componente instanceof JScrollPane) {
+            } 
+            else if (componente instanceof JScrollPane) { //Si son barras de desplazamiento verticales u horizontales
                 componente.setBackground(Estilo.FONDO);
-            } else if (componente instanceof JLabel) {
+            } 
+            else if (componente instanceof JLabel) { //Si es exto estático
                 JLabel etiqueta = (JLabel) componente;
                 if (!etiqueta.getFont().isBold() || etiqueta.getFont().getSize() != Estilo.FUENTE_TITULO.getSize()) {
                     etiqueta.setFont(Estilo.FUENTE_TEXTO);
                     etiqueta.setForeground(Estilo.TEXTO);
                 }
-            } else if (componente instanceof JTable) {
+            } 
+             else if (componente instanceof JTable) { //Si es una tabla de datos
                 JTable tabla = (JTable) componente;
                 tabla.setFont(Estilo.FUENTE_TEXTO);
                 tabla.setForeground(Estilo.TEXTO);
@@ -170,14 +179,11 @@ public abstract class BaseFrame extends JFrame {
 
     // Obtiene el ID de la fila seleccionada. El ID debe estar en la primera columna.
     protected String obtenerIdSeleccionado(JTable tabla, DefaultTableModel modelo) {
-        int filaSeleccionada = tabla.getSelectedRow();
+        int filaSeleccionada = tabla.getSelectedRow(); 
         if (filaSeleccionada == -1) {
             return null;
         }
-
-        // Convierte la fila visible a la posición real del modelo, por si la tabla está ordenada.
-        int filaModelo = tabla.convertRowIndexToModel(filaSeleccionada);
-        return modelo.getValueAt(filaModelo, 0).toString();
+        return modelo.getValueAt(filaSeleccionada, 0).toString();
     }
 
     // Muestra un mensaje de error con el mismo formato en todas las ventanas.
@@ -226,16 +232,14 @@ public abstract class BaseFrame extends JFrame {
 
     // Obtiene el ID de la fila seleccionada y pide confirmación para eliminarla.
     // Si incluirApellido es true, utiliza las columnas de nombre y apellido.
-    protected String confirmarEliminacionSeleccionada(JTable tabla,
-            DefaultTableModel modelo, String tipoRegistro,
-            boolean incluirApellido, String consecuencia) {
+    protected String confirmarEliminacionSeleccionada(JTable tabla,DefaultTableModel modelo, String tipoRegistro,boolean incluirApellido, String consecuencia) {
         String id = obtenerIdSeleccionado(tabla, modelo);
         if (id == null) {
             mostrarErrorComun("Selecciona un " + tipoRegistro + " de la tabla.");
             return null;
         }
 
-        int fila = tabla.convertRowIndexToModel(tabla.getSelectedRow());
+        int fila = tabla.getSelectedRow();
         String nombre = modelo.getValueAt(fila, 1).toString();
         if (incluirApellido) {
             nombre = nombre + " " + modelo.getValueAt(fila, 2).toString();
@@ -292,10 +296,9 @@ public abstract class BaseFrame extends JFrame {
     }
 
     // Panel de búsqueda por ID. Presionar Enter en el campo equivale a pulsar Buscar.
-    protected JPanel crearPanelBusqueda(JTextField campoId, JButton btnBuscar,
-            JButton btnMostrarTodos, JLabel lblResultados, String ejemploId) {
-        campoId.setToolTipText("Escribe el ID completo, por ejemplo " + ejemploId);
-        enterPresionaBoton(campoId, btnBuscar);
+    protected JPanel crearPanelBusqueda(JTextField campoId, JButton btnBuscar, JButton btnMostrarTodos, JLabel lblResultados, String ejemploId) {
+        campoId.setToolTipText("Escribe el ID completo, por ejemplo " + ejemploId); //Al dejar el mouse casi 1 segundo en el cuadro de búsqueda aparece tal mensaje
+        enterPresionaBoton(campoId, btnBuscar); 
 
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
         panel.setBackground(Estilo.FONDO);
@@ -340,9 +343,9 @@ public abstract class BaseFrame extends JFrame {
 
     // Agrupa los botones de género (solo uno puede estar marcado) y deja M seleccionado.
     protected JPanel crearPanelGenero(JRadioButton rbM, JRadioButton rbF, JRadioButton rbO) {
-        rbM.setToolTipText("Masculino");
-        rbF.setToolTipText("Femenino");
-        rbO.setToolTipText("Otro");
+        rbM.setToolTipText("Masculino"); //Al pasar el mouse por encima de su botón casi 1 segundo se presenta el texto
+        rbF.setToolTipText("Femenino");//Al pasar el mouse por encima de su botón casi 1 segundo se presenta el texto
+        rbO.setToolTipText("Otro"); //Al pasar el mouse por encima de su botón casi 1 segundo se presenta el texto
         rbM.setSelected(true);
 
         ButtonGroup grupo = new ButtonGroup();
@@ -358,6 +361,7 @@ public abstract class BaseFrame extends JFrame {
         return panel;
     }
 
+    //Obtiene el género seleccionado por el usuario
     protected String obtenerGenero(JRadioButton rbF, JRadioButton rbO) {
         if (rbF.isSelected()) {
             return "F";

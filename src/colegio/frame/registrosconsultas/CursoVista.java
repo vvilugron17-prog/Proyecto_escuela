@@ -54,7 +54,6 @@ public class CursoVista extends BaseFrame {
         modeloCursos = crearModelo(columnas);
 
         tabla = crearTabla(modeloCursos);
-        tabla.setAutoCreateRowSorter(true);
 
         txtBuscarId = crearCampoTexto(12);
         lblResultados = crearEtiqueta(" ");

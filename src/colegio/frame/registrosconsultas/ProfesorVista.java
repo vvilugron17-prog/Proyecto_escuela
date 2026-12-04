@@ -50,17 +50,15 @@ public class ProfesorVista extends BaseFrame {
         modeloProfesores = crearModelo(columnas);
 
         tabla = crearTabla(modeloProfesores);
-        tabla.setAutoCreateRowSorter(true);
 
         txtBuscarId = crearCampoTexto(12);
-        lblResultados = crearEtiqueta(" ");
+        lblResultados = crearEtiqueta(" "); 
         JButton btnBuscar = crearBoton("Buscar", Estilo.PRIMARIO);
         JButton btnMostrarTodos = crearBoton("Mostrar todos", Estilo.NEUTRO);
 
         JPanel panelCentral = new JPanel(new BorderLayout(5, 5));
         panelCentral.setBackground(Estilo.FONDO);
-        panelCentral.add(crearPanelBusqueda(txtBuscarId, btnBuscar, btnMostrarTodos,
-                lblResultados, "P1"), BorderLayout.NORTH);
+        panelCentral.add(crearPanelBusqueda(txtBuscarId, btnBuscar, btnMostrarTodos, lblResultados, "P1"), BorderLayout.NORTH);
         panelCentral.add(new JScrollPane(tabla), BorderLayout.CENTER);
         add(panelCentral, BorderLayout.CENTER);
 

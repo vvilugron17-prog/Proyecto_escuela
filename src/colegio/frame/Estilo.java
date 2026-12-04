@@ -9,15 +9,14 @@ import javax.swing.JLabel;
 public class Estilo {
 
     // Paleta inspirada en el escudo del Liceo Zapallar.
-    public static final Color FONDO = new Color(247, 248, 255);
-    public static final Color TITULO = new Color(10, 5, 134);
-    public static final Color TEXTO = new Color(35, 35, 74);
-    public static final Color PRIMARIO = new Color(10, 5, 134);
-    public static final Color EXITO = new Color(176, 251, 3);
-    public static final Color PELIGRO = new Color(246, 226, 0);
-    public static final Color NEUTRO = new Color(255, 242, 66);
-    public static final Color SELECCION = new Color(250, 250, 195);
-
+    public static final Color FONDO = new Color(201, 209, 241); //Color muy cercano al blanco
+    public static final Color TITULO = new Color(10, 5, 134); //Azul oscuro
+    public static final Color TEXTO = new Color(35, 35, 74); //Tono azul muy cercano al negro
+    public static final Color PRIMARIO = new Color(10, 5, 134); //Otro zul oscuro
+    public static final Color EXITO = new Color(176, 251, 3); //Verde
+    public static final Color PELIGRO = new Color(236, 105, 105); //Rojo
+    public static final Color NEUTRO = new Color(255, 242, 66); //Amarillo
+    public static final Color SELECCION = new Color(250, 250, 195); //Tono amarillento muy claro
     public static final Font FUENTE_TITULO = new Font("Arial", Font.BOLD, 20);
     public static final Font FUENTE_TEXTO = new Font("Arial", Font.PLAIN, 14);
 

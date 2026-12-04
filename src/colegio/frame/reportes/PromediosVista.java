@@ -37,7 +37,7 @@ public class PromediosVista extends BaseFrame {
 
         JPanel panelInferior = new JPanel(new FlowLayout(FlowLayout.CENTER));
         panelInferior.setBackground(Estilo.FONDO);
-        lblEstado = crearEtiqueta(" ");
+        lblEstado = crearEtiqueta(" "); //Se deja vacío para que dependiendo la actualización se escriba algo
         JButton btnVolver = crearBoton("Volver", Estilo.NEUTRO);
         panelInferior.add(lblEstado);
         panelInferior.add(btnVolver);
@@ -49,25 +49,27 @@ public class PromediosVista extends BaseFrame {
     }
 
     private void actualizarGrafico() {
-        DefaultCategoryDataset datos = new DefaultCategoryDataset();
-        for (Alumno alumno : colegio.getAlumnos()) {
-            if (!alumno.getNotas().isEmpty()) {
-                String nombre = alumno.getNombre() + " " + alumno.getApellido()
-                        + " (" + alumno.obtenerId() + ")";
+        DefaultCategoryDataset datos = new DefaultCategoryDataset(); //Uso de librería externa
+        for (Alumno alumno : colegio.getAlumnos()) { //Ciclo para recorrer alumnos
+            if (!alumno.getNotas().isEmpty()) { //Comprobar si hay notas vacías
+                String nombre = alumno.getNombre() + " " + alumno.getApellido() + " (" + alumno.obtenerId() + ")";
                 datos.addValue(alumno.getPromedioNotas(), "Promedio", nombre);
             }
         }
 
-        panelContenedorGrafico.removeAll();
+        panelContenedorGrafico.removeAll(); //Limpiar
+        
         if (datos.getColumnCount() == 0) {
             lblEstado.setText("No existen promedios disponibles.");
-        } else {
+        } 
+        else {
             JFreeChart grafico = ChartFactory.createBarChart(
                     "Promedio de notas por alumno", "Alumno", "Promedio", datos);
             panelContenedorGrafico.add(new ChartPanel(grafico), BorderLayout.CENTER);
+            grafico.getCategoryPlot().getRangeAxis().setRange(1.0, 7.0); //Notas de 1 a 7
             lblEstado.setText("Gráfico cargado.");
         }
-        panelContenedorGrafico.revalidate();
-        panelContenedorGrafico.repaint();
+        panelContenedorGrafico.revalidate(); //Mide cuanto ocupa cada componente
+        panelContenedorGrafico.repaint(); //Pide que vuelva a dibujar los gráficos
     }
 }

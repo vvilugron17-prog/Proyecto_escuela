@@ -49,8 +49,8 @@ public class AlumnoVista extends BaseFrame {
         modeloAlumnos = crearModelo(columnas);
 
         tabla = crearTabla(modeloAlumnos);
-        tabla.setAutoCreateRowSorter(true);
-
+        
+        
         txtBuscarId = crearCampoTexto(12);
         lblResultados = crearEtiqueta(" ");
         JButton btnBuscar = crearBoton("Buscar", Estilo.PRIMARIO);
@@ -58,8 +58,7 @@ public class AlumnoVista extends BaseFrame {
 
         JPanel panelCentral = new JPanel(new BorderLayout(5, 5));
         panelCentral.setBackground(Estilo.FONDO);
-        panelCentral.add(crearPanelBusqueda(txtBuscarId, btnBuscar, btnMostrarTodos,
-                lblResultados, "A1"), BorderLayout.NORTH);
+        panelCentral.add(crearPanelBusqueda(txtBuscarId, btnBuscar, btnMostrarTodos,lblResultados, "A1"), BorderLayout.NORTH);
         panelCentral.add(new JScrollPane(tabla), BorderLayout.CENTER);
         add(panelCentral, BorderLayout.CENTER);
 

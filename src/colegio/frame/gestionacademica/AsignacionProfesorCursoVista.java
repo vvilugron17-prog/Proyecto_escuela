@@ -35,12 +35,12 @@ public class AsignacionProfesorCursoVista extends JPanel {
         titulo.setFont(Estilo.FUENTE_TITULO);
         titulo.setForeground(Estilo.TITULO);
 
-        comboProfesores = new JComboBox<>();
-        comboCursos = new JComboBox<>();
+        comboProfesores = new JComboBox<>(); //Lista desplegable con profesores
+        comboCursos = new JComboBox<>(); //Lista desplegable con cursos
         comboProfesores.setFont(Estilo.FUENTE_TEXTO);
         comboCursos.setFont(Estilo.FUENTE_TEXTO);
 
-        JPanel panelFormulario = new JPanel(new GridLayout(2, 2, 8, 8));
+        JPanel panelFormulario = new JPanel(new GridLayout(2, 2, 8, 8)); //Cuadrícula exacta de filas y columnas.
         panelFormulario.setBackground(Estilo.FONDO);
         panelFormulario.add(Estilo.crearEtiqueta("Profesor"));
         panelFormulario.add(comboProfesores);
@@ -68,7 +68,7 @@ public class AsignacionProfesorCursoVista extends JPanel {
             asignarProfesor();
         });
 
-        actualizarListas();
+        actualizarListas(); //Se actualiza lista para solo ver los cursos que aún no tienen profesor asignado, los que ya tienen uno no se mostrarán
     }
 
     private void actualizarListas() {
@@ -79,8 +79,7 @@ public class AsignacionProfesorCursoVista extends JPanel {
 
         ArrayList<Profesor> profesores = colegio.getProfesores();
         for (Profesor profesor : profesores) {
-            String opcion = profesor.obtenerId() + " - "
-                    + profesor.getNombre() + " " + profesor.getApellido();
+            String opcion = profesor.obtenerId() + " - " + profesor.getNombre() + " " + profesor.getApellido();
             comboProfesores.addItem(opcion);
         }
 
@@ -90,14 +89,14 @@ public class AsignacionProfesorCursoVista extends JPanel {
 
         ArrayList<Curso> cursos = colegio.getCursos();
         for (Curso curso : cursos) {
-            if (curso.getProfesor() == null) {
+            if (curso.getProfesor() == null) { //Si el curso no tiene profesor, aparecerá en la lista
                 String opcion = curso.obtenerId() + " - " + curso.getNombre();
                 comboCursos.addItem(opcion);
             }
         }
 
-        boolean hayProfesores = comboProfesores.getItemCount() > 0;
-        boolean hayCursos = comboCursos.getItemCount() > 0;
+        boolean hayProfesores = comboProfesores.getItemCount() > 0; //Si hay profesores
+        boolean hayCursos = comboCursos.getItemCount() > 0; //Si hay cursos sin profesores
         boolean puedeAsignar = hayProfesores && hayCursos;
         comboProfesores.setEnabled(puedeAsignar);
         comboCursos.setEnabled(puedeAsignar);
